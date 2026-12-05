@@ -18,7 +18,9 @@ Generator app and the ACE-Step music-generator server.
 
 - **`.env` — EXCLUDED, contains a live Hugging Face token**
   (`HF_TOKEN`). The generator reads the token from the environment at
-  runtime; the value is not stored in this repo.
+  runtime; the value is not stored in this repo. A **`.env.example`**
+  is included in `generator/` documenting the expected variable with
+  a dummy placeholder only (`HF_TOKEN=<your api key here>`).
 - `venv/`, `__pycache__/`, `models/`, `outputs/`, `backups/`,
   `soundfonts/`, `logs/`, `scratch/` — environments, model weights,
   generated media, and runtime state; they live only on the Mac.
