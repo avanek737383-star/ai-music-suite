@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="State-of-the-art local AI music studio for custom song generation. Harnessing ACE-STEP and HeartMuLa neural models.">
+  <title>AetherSynth Studio | Local AI Music Engine</title>
+  <!-- Google Fonts: Outfit for premium headings & Inter for body -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <div class="glow-bg"></div>
+  <div class="glow-orb-1"></div>
+  <div class="glow-orb-2"></div>
+
+  <div class="app-container">
+    <header class="app-header">
+      <div class="logo-container">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="url(#logoGrad)" stroke="#00f0ff" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M2 17L12 22L22 17" stroke="#8b00ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 12L12 17L22 12" stroke="#ff007f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="logoGrad" x1="2" y1="2" x2="22" y2="12" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#00f0ff"/>
+              <stop offset="0.5" stop-color="#8b00ff"/>
+              <stop offset="1" stop-color="#ff007f"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="logo-text">
+          <h1>AetherSynth</h1>
+          <span>AI Music Engine v2.5</span>
+        </div>
+      </div>
+      <div class="status-indicator">
+        <div class="status-dot online"></div>
+        <span id="status-label">Local Server Connected</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left side: Model & Parameters -->
+      <section class="panel control-panel">
+        <h2 class="panel-title">1. Engine Configuration</h2>
+        
+        <!-- Model Selector -->
+        <div class="control-group">
+          <label class="control-label">Foundation Model</label>
+          <div class="model-toggle" id="modelSelector">
+            <button class="model-btn active" data-model="ACE-Step 1.5">
+              <span class="btn-title">ACE-Step v1.5</span>
+              <span class="btn-desc">Diffusion-Transformer</span>
+            </button>
+            <button class="model-btn" data-model="HeartMuLa">
+              <span class="btn-title">HeartMuLa</span>
+              <span class="btn-desc">Studio Vocal Align</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Genre Selector -->
+        <div class="control-group">
+          <label class="control-label">Genre / Aesthetic Style</label>
+          <div class="genre-grid" id="genreSelector">
+            <button class="genre-btn active" data-genre="Synthwave">Synthwave</button>
+            <button class="genre-btn" data-genre="Lo-Fi Beats">Lo-Fi Beats</button>
+            <button class="genre-btn" data-genre="Cyberpunk">Cyberpunk</button>
+            <button class="genre-btn" data-genre="Acoustic Indie">Acoustic Indie</button>
+            <button class="genre-btn" data-genre="Ambient Dream">Ambient Dream</button>
+          </div>
+          <input type="text" class="custom-input margin-top-xs" id="customGenreInput" placeholder="Or type a custom genre (e.g. Future Bass, Chillstep)...">
+        </div>
+
+        <!-- Vocal Selection -->
+        <div class="control-group flex-row">
+          <div class="half-width">
+            <label class="control-label" for="vocalSelect">Vocal Identity</label>
+            <select class="custom-select" id="vocalSelect">
+              <option value="Aria (Soprano)">Aria (Soprano)</option>
+              <option value="Leon (Tenor)">Leon (Tenor)</option>
+              <option value="Echo (Vocaloid)">Echo (Vocaloid)</option>
+              <option value="Mula (Studio Lead)">Mula (Studio Lead)</option>
+              <option value="Whisper (Soft)">Whisper (Soft)</option>
+            </select>
+          </div>
+          <div class="half-width">
+            <div class="slider-label-row">
+              <label class="control-label" for="bpmSlider">Tempo: <span id="bpmValue">120</span> BPM</label>
+              <label class="checkbox-container">
+                <input type="checkbox" id="autoBpmCheckbox">
+                <span class="checkbox-label">Auto</span>
+              </label>
+            </div>
+            <input type="range" class="custom-slider" id="bpmSlider" min="60" max="180" value="120">
+          </div>
+        </div>
+
+        <!-- Custom LoRA Selection -->
+        <div class="control-group flex-row">
+          <div class="half-width">
+            <label class="control-label" for="loraSelect">Custom Voice LoRA</label>
+            <select class="custom-select" id="loraSelect">
+              <option value="None">None (Use Default Voice)</option>
+            </select>
+          </div>
+          <div class="half-width flex-bottom">
+            <button class="action-btn small-btn full-width" id="refreshLorasBtn" type="button">
+              <span>Sync/Refresh LoRAs</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Voice Personalization Training launcher -->
+        <div class="control-group">
+          <div class="slider-label-row">
+            <label class="control-label">Voice Personalization</label>
+            <button class="training-link-btn" id="trainingGuideBtn" type="button">How does this work?</button>
+          </div>
+          <button class="action-btn small-btn full-width" id="launchTrainingBtn" type="button" style="justify-content: center; gap: 8px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px; display: inline-block;">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+            <span>Launch ACE-Step Training Studio</span>
+          </button>
+        </div>
+
+        <!-- Advanced Hyperparameters -->
+        <details class="advanced-details">
+          <summary class="advanced-summary">
+            <span>Advanced Audio Settings</span>
+            <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+          <div class="advanced-content">
+            <div class="control-group">
+              <div class="slider-label-row">
+                <label class="control-label">Vocal Clarity (Phoneme Weight)</label>
+                <span class="slider-val">85%</span>
+              </div>
+              <input type="range" class="custom-slider" min="0" max="100" value="85">
+            </div>
+            <div class="control-group">
+              <div class="slider-label-row">
+                <label class="control-label">Style LoRA Mix Ratio</label>
+                <span class="slider-val">0.65</span>
+              </div>
+              <input type="range" class="custom-slider" min="0" max="100" value="65">
+            </div>
+            <div class="control-group">
+              <div class="slider-label-row">
+                <label class="control-label">Diffusion Temperature</label>
+                <span class="slider-val">0.72</span>
+              </div>
+              <input type="range" class="custom-slider" min="10" max="150" value="72">
+            </div>
+          </div>
+        </details>
+
+        <h2 class="panel-title margin-top-md">2. Lyrics & Song Metadata</h2>
+        
+        <!-- Track Title -->
+        <div class="control-group">
+          <label class="control-label" for="trackTitleInput">Track Title</label>
+          <input type="text" class="custom-input" id="trackTitleInput" placeholder="Enter custom song name..." value="Cybernetic Echoes">
+        </div>
+
+        <!-- Lyrics Editor -->
+        <div class="control-group">
+          <div class="slider-label-row">
+            <label class="control-label" for="lyricsArea">Lyrics Sheet</label>
+            <button class="small-action-btn" id="insertTagsBtn">Structure Tag+</button>
+          </div>
+          <textarea class="custom-textarea" id="lyricsArea" placeholder="Paste lyrics here. Add sections like [Verse] or [Chorus]..."></textarea>
+        </div>
+
+        <!-- Track Duration -->
+        <div class="control-group">
+          <div class="slider-label-row">
+            <label class="control-label" for="durationSlider">Track Duration: <span id="durationValue">15</span>s</label>
+            <label class="checkbox-container">
+              <input type="checkbox" id="autoDurationCheckbox">
+              <span class="checkbox-label">Fit to lyrics & ref</span>
+            </label>
+          </div>
+          <input type="range" class="custom-slider" id="durationSlider" min="10" max="300" value="15" step="5">
+        </div>
+
+        <!-- Reference Audio Upload -->
+        <div class="control-group">
+          <label class="control-label" for="dropZone">Reference Sound / Voice Clip (10-15s)</label>
+          <div class="file-upload-zone" id="dropZone">
+            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span class="upload-text" id="uploadLabel">Drag & drop or click to upload Reference WAV / MP3</span>
+            <input type="file" id="refAudioFile" accept="audio/*" class="hidden">
+          </div>
+          <div class="ref-preview-container hidden" id="refPreviewContainer">
+            <audio id="refPreview" controls></audio>
+            <button class="small-action-btn delete-btn" id="removeRefBtn">Remove Reference</button>
+          </div>
+          <input type="text" class="custom-input margin-top-xs" id="refAudioPathInput" placeholder="Or type local file path (for large 3-5m WAVs)...">
+        </div>
+
+        <!-- Action Button -->
+        <button class="primary-btn" id="generateBtn">
+          <span class="btn-text">Generate AI Song</span>
+          <svg class="sparkles-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707-.707M12 5a7 7 0 100 14 7 7 0 000-14z"/>
+          </svg>
+        </button>
+      </section>
+
+      <!-- Right side: Workstation Monitor & Saved Library -->
+      <div class="monitor-container">
+        <!-- Workstation Monitor -->
+        <section class="panel monitor-panel">
+          <h2 class="panel-title">Workstation Monitor</h2>
+          
+          <!-- Idle State -->
+          <div class="monitor-state active" id="monitor-idle">
+            <div class="idle-graphic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" class="waves-icon">
+                <path d="M2 10c2.5 0 2.5 4 5 4s2.5-4 5-4 2.5 4 5 4 2.5-4 5-4" stroke-dasharray="1 1"/>
+                <path d="M2 14c2.5 0 2.5-4 5-4s2.5 4 5 4 2.5-4 5-4 2.5 4 5 4" stroke-dasharray="2 1"/>
+                <circle cx="12" cy="12" r="9" stroke-width="0.5"/>
+              </svg>
+            </div>
+            <h3>Engine Idle</h3>
+            <p>Select your model, customize style parameters, provide lyrics, and trigger generation to synthesize high-fidelity tracks.</p>
+          </div>
+
+          <!-- Loading State -->
+          <div class="monitor-state" id="monitor-loading">
+            <div class="neural-network-visualizer">
+              <div class="neuron-ring n1"></div>
+              <div class="neuron-ring n2"></div>
+              <div class="neuron-ring n3"></div>
+              <div class="neuron-core"></div>
+            </div>
+            <h3 id="generationProgressLabel">Synthesizing audio nodes...</h3>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" id="progressBarFill"></div>
+            </div>
+            <ul class="generation-steps" id="generationStepsList">
+              <li class="step active" id="step1">Parsing lyric phonemes...</li>
+              <li class="step" id="step2">Mapping latent acoustic pitch...</li>
+              <li class="step" id="step3">Running diffusion step denoising...</li>
+              <li class="step" id="step4">Mixing stems and mastering...</li>
+            </ul>
+          </div>
+
+          <!-- Active Player State -->
+          <div class="monitor-state" id="monitor-player">
+            <div class="audio-player-card">
+              <!-- Visualizer Waveform Ring -->
+              <div class="visualizer-container">
+                <div class="waveform-overlay">
+                  <span id="playerModelTag" class="badge">ACE-Step 1.5</span>
+                  <span id="playerGenreTag" class="badge genre-badge">Synthwave</span>
+                </div>
+                <canvas id="waveformCanvas" width="220" height="220"></canvas>
+              </div>
+
+              <!-- Song Details -->
+              <div class="song-meta">
+                <h3 id="playerSongTitle">Cybernetic Echoes</h3>
+                <p id="playerSongArtist">AetherSynth Engine • 120 BPM</p>
+              </div>
+
+              <!-- Custom Controls -->
+              <div class="player-controls">
+                <span class="player-time" id="currentTimeLabel">0:00</span>
+                <div class="slider-track-container" id="playerProgressBarContainer">
+                  <div class="slider-track-fill" id="playerProgressBarFill"></div>
+                </div>
+                <span class="player-time" id="totalDurationLabel">0:15</span>
+              </div>
+
+              <!-- Playback & Download Buttons -->
+              <div class="player-actions">
+                <button class="circle-btn" id="playBtn" title="Play / Pause">
+                  <svg class="play-icon" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                  </svg>
+                  <svg class="pause-icon hidden" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="4" width="4" height="16"></rect>
+                    <rect x="14" y="4" width="4" height="16"></rect>
+                  </svg>
+                </button>
+
+                <a href="#" class="action-btn download-btn" id="downloadMasterBtn" download="master_track.wav">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="action-icon">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span>Download Master WAV</span>
+                </a>
+              </div>
+
+              <!-- Lyric Scroller -->
+              <div class="lyric-scroller-container">
+                <div class="lyric-scroll-wrapper" id="lyricScrollWrapper">
+                  <!-- Synced lyrics will insert here -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Saved Library -->
+        <section class="panel library-panel">
+          <h2 class="panel-title">Studio Library (Saved Tracks)</h2>
+          <div class="library-list" id="libraryList">
+            <!-- Saved tracks dynamically injected here -->
+            <div class="library-empty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" class="folder-icon">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <p>No tracks in local library. Generate songs above to save them here.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Training Guide Modal -->
+  <div class="modal-overlay hidden" id="trainingGuideModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Voice Personalization Guide (LoRA)</h3>
+        <button class="modal-close-btn" id="closeTrainingGuideBtn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>A <strong>LoRA (Low-Rank Adaptation)</strong> is a custom voice adapter trained on specific audio. It allows ACE-Step to sing in your target voice with high fidelity.</p>
+        
+        <h4>Requirements:</h4>
+        <ul>
+          <li><strong>Audio:</strong> 5 to 10 clean songs or voice clips (WAV/MP3) featuring only the target singer (no background music if possible).</li>
+          <li><strong>Lyrics:</strong> Matching <code>.lyrics.txt</code> files with the exact same name as each audio file.</li>
+          <li><strong>Hardware:</strong> 16GB+ VRAM recommended for local training (M-series Macs with shared memory work great!).</li>
+        </ul>
+
+        <h4>Steps to Train:</h4>
+        <ol>
+          <li>Click the <strong>Launch ACE-Step Training Studio</strong> button. This starts a separate Gradio Web UI in the background (typically at <code>http://127.0.0.1:7860</code>).</li>
+          <li>Go to the <strong>LoRA Training</strong> tab in the launched Gradio interface.</li>
+          <li>Set up your dataset directory, run annotation/preprocessing, and start training.</li>
+          <li>Once finished, AetherSynth will automatically detect your trained adapter in the <em>Custom Voice LoRA</em> dropdown menu!</li>
+        </ol>
+      </div>
+      <div class="modal-footer">
+        <button class="primary-btn small-btn" id="modalDismissBtn" style="padding: 8px 16px;">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio Context Setup and Trigger Script -->
+  <script src="index.js"></script>
+</body>
+</html>
